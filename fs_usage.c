@@ -40,6 +40,8 @@
 #include <strings.h>
 #include <string.h>
 #include <sys/param.h>
+#include <sys/time.h>
+#include <time.h>
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/sysctl.h>
@@ -337,6 +339,9 @@ static void
 event_exit(int type, ktrace_event_t event)
 {
 	th_info_t ti;
+	struct timeval tv;
+	struct tm *tm;
+	char timestamp[32];
 
 	ti = event_find(event->threadid, type);
 	if (!ti)
@@ -348,14 +353,15 @@ event_exit(int type, ktrace_event_t event)
 		return;
 	}
 
-	/* Print the info (command line was captured at event_enter) */
-	printf("OPEN: %s\n", ti->pathname);
-	printf("PID: %d\n", ti->pid);
-	printf("Command: %s\n", ti->cmdline);
-	printf("Parent PID: %d\n", ti->ppid);
-	printf("Parent Name: %s\n", ti->parent_name);
-	printf("Parent Command: %s\n", ti->parent_cmdline);
-	printf("================================================================================\n");
+	/* Get current time */
+	gettimeofday(&tv, NULL);
+	tm = localtime(&tv.tv_sec);
+	strftime(timestamp, sizeof(timestamp), "%Y-%m-%d %H:%M:%S", tm);
+
+	/* Print compact output */
+	printf("[%s.%06d] OPEN %s\n", timestamp, tv.tv_usec, ti->pathname);
+	printf("  git[%d]: %s\n", ti->pid, ti->cmdline);
+	printf("  parent %s[%d]: %s\n", ti->parent_name, ti->ppid, ti->parent_cmdline);
 	fflush(stdout);
 
 	event_delete(ti);
