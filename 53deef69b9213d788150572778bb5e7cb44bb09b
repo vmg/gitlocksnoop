@@ -1,0 +1,9 @@
+AI Notes:
+
+fs_usage.c: +43-44[1],+342-344[1],+356-364[1] -352-353[1],-358[1]
+Makefile: +4[0]
+
+Conversations:
+
+[0]: 58e55b6d-0364-4fe2-8207-89b5d34485f9; Tab Request 58e55b6d; unknown;
+[1]: c234bf2b-ef71-46e6-9ccd-99fc9c58c70b; Monitor git index.lock opens; claude-4.5-opus-high-thinking;
